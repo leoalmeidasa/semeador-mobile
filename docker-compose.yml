@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: semeador
+      POSTGRES_PASSWORD: semeador123
+      POSTGRES_DB: semeador_development
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    command: bundle exec rails s -p 3001 -b '0.0.0.0'
+    volumes:
+      - ./backend:/app
+    ports:
+      - "3001:3001"
+    depends_on:
+      - postgres
+    environment:
+      DATABASE_URL: postgresql://semeador:semeador123@postgres:5432/semeador_development
+      RAILS_ENV: development
+      SECRET_KEY_BASE: your-secret-key-base-here-change-in-production
+      JWT_SECRET_KEY: your-jwt-secret-key-here-change-in-production
+
+volumes:
+  postgres_data:
